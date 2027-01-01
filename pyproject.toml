@@ -1,0 +1,24 @@
+[project]
+name = "oura-mcp"
+version = "0.1.0"
+description = "Read-only Oura Ring API v2 tools for MCP over stdio"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["httpx2>=2.10,<3", "mcp>=2.4,<3"]
+
+[project.scripts]
+oura-mcp = "oura_mcp.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]
