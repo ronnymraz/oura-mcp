@@ -13,7 +13,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 from . import api
 
-SCOPES = "personal daily heartrate workout session spo2 heart_health"
+SCOPES = "personal daily heartrate workout session spo2 heart_health stress"
 
 
 class InvalidRedirect(ToolError):

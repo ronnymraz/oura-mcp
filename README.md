@@ -135,8 +135,9 @@ on a host in another timezone. All collections follow `next_token` to the end.
   The only POST is to `/oauth/token` for sign-in and refresh. There is no
   arbitrary URL tool, write tool, persistent health data cache or telemetry export.
 - The [v2 scope list](https://cloud.ouraring.com/v2/static/json/openapi-1.44.json)
-  gives us `personal daily heartrate workout session spo2 heart_health`.
-  Oura lists no separate `stress` scope. Email and tags are excluded.
+  gives us `personal daily heartrate workout session spo2 heart_health stress`.
+  Oura's official docs don't list `stress` but the live API requires it for
+  `daily_stress` and `daily_resilience`. Email and tags are excluded.
 - The token file is plaintext, owner-only (`0600`). Keep it in a private
   directory outside the repo. A sibling lock serializes refreshes across
   processes. Rotated tokens replace the file atomically. The client secret

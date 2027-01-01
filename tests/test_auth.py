@@ -13,9 +13,26 @@ from urllib.parse import parse_qs, urlsplit
 import httpx2
 import pytest
 
-from oura_mcp import api, cli
+from oura_mcp import api, cli, server
 
 ROTATED = {"access_token": "access-2", "refresh_token": "refresh-2", "expires_in": 3600}
+
+TOOL_SCOPES = {
+    "personal_info": "personal",
+    "sleep_periods": "daily",
+    "daily_sleep": "daily",
+    "daily_readiness": "daily",
+    "daily_activity": "daily",
+    "heart_rate": "heartrate",
+    "workouts": "workout",
+    "sessions": "session",
+    "daily_spo2": "spo2",
+    "daily_stress": "stress",
+    "daily_resilience": "stress",
+    "vo2_max": "heart_health",
+    "cardiovascular_age": "heart_health",
+    "recovery_snapshot": "daily",
+}
 
 
 def form(request):
@@ -61,6 +78,7 @@ def test_headless_cli(oura, monkeypatch, capsys, bare_code):
         "session",
         "spo2",
         "heart_health",
+        "stress",
     }
     body = form(oura.requests[0])
     assert body["grant_type"] == ["authorization_code"]
@@ -173,3 +191,24 @@ def test_missing_credentials_and_unsafe_file(authorized, monkeypatch):
     with pytest.raises(api.ToolError, match="0600"):
         api.access_token()
     assert not authorized.requests
+
+
+def test_scopes_cover_all_registered_tools():
+    """Verify that the OAuth scope list covers every registered MCP tool."""
+    import asyncio
+
+    from mcp import Client
+
+    async def get_tools():
+        async with Client(server.mcp) as client:
+            return [tool.name for tool in (await client.list_tools()).tools]
+
+    registered_tools = set(asyncio.run(get_tools()))
+    requested_scopes = set(cli.SCOPES.split())
+
+    for tool in registered_tools:
+        required = TOOL_SCOPES.get(tool)
+        assert required is not None, f"Tool {tool!r} has no scope mapping in TOOL_SCOPES"
+        assert required in requested_scopes, (
+            f"Tool {tool!r} requires scope {required!r} which is missing from SCOPES"
+        )
