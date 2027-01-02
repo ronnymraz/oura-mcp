@@ -6,14 +6,6 @@ A small, independent, read-only [Oura API v2](https://cloud.ouraring.com/v2/docs
 server for local MCP clients. Get last night's sleep, today's readiness and
 personal recovery baselines in one call, or query individual metrics as JSON.
 
-> [!IMPORTANT]
-> **Check the terms before connecting a client.** Sections 1 and 4(d) of the
-> [Oura API and MCP Agreement](https://cloud.ouraring.com/legal/api-agreement)
-> reserve LLM access to Oura's own MCP server and prohibit supplying API data to
-> AI models or platforms. This project calls the REST API directly. Keep live
-> data out of AI clients unless you have separate authorization from Oura.
-> The test suite uses synthetic data and needs no Oura account.
-
 ## Install
 
 Use macOS or Linux with Python 3.11+ and [uv](https://docs.astral.sh/uv/).
@@ -68,7 +60,7 @@ uv run --locked oura-mcp serve
 
 The process waits for MCP messages on stdin. Running `oura-mcp` without a
 subcommand does the same thing. Normally your client starts it. For a local
-non-AI MCP client that supports `${env:NAME}` substitution, use this example
+MCP client that supports `${env:NAME}` substitution, use this example
 with the absolute path to the checkout.
 
 ```json
@@ -155,5 +147,6 @@ uv run --locked ruff format --check .
 uv run --locked pytest -q
 ```
 
-The tests mock Oura HTTP, run a real loopback callback and launch the installed
+The tests use synthetic data and require no Oura account. They mock Oura
+HTTP requests, run a real loopback callback and launch the installed
 stdio command. [MIT license](LICENSE) covers this project's code.
